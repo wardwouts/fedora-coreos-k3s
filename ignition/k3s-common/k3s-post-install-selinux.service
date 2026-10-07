@@ -1,0 +1,20 @@
+[Unit]
+Description=K3s post-install service to fix selinux labeling (https://github.com/k3s-io/k3s-selinux/issues/36)
+After=network-online.target
+Wants=network-online.target
+Before=systemd-user-sessions.service
+OnFailure=emergency.target
+OnFailureJobMode=replace-irreversibly
+
+[Service]
+RemainAfterExit=yes
+Type=oneshot
+ExecStartPre=sh -c 'while [ ! -d /var/lib/rancher/k3s/agent ]; do sleep 5; done'
+ExecStart=sh -c 'semanage fcontext -a -t container_file_t "/var/lib/rancher/k3s/storage(/.*)?"'
+ExecStart=sh -c 'if [ -d /var/lib/rancher/k3s/storage]; then restorecon -Rv /var/lib/rancher/k3s/storage; fi'
+ExecStartPost=/usr/bin/systemctl disable k3s-post-install-selinux.service
+StandardOutput=kmsg+console
+StandardError=kmsg+console
+
+[Install]
+WantedBy=multi-user.target

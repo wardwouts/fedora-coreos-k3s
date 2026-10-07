@@ -26,3 +26,11 @@ passwd:
     - name: core
       ssh_authorized_keys_local:
         - build/ssh_authorized_keys.txt
+
+storage:
+  files:
+   - path: /etc/zincati/config.d/30-updates-strategy.toml
+     mode: 0644
+     contents:
+     local: build/30-updates-strategy.toml
+
