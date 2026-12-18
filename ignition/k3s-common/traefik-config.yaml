@@ -9,19 +9,23 @@ spec:
       #- "--log.level=DEBUG"
       #- "--certificatesresolvers.myresolver.acme.tlschallenge=true"
       #- "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=websecure"
-        #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
-      #- "--certificatesresolvers.myresolver.acme.email=%%% EMAIL %%%"
+      #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
+      #- "--certificatesresolvers.myresolver.acme.email=ward.wouts@gmail.com"
       #- "--certificatesresolvers.myresolver.acme.storage=/data/acme.json"
-      - "--entrypoints.web.http.redirections.entryPoint.to=:443"
-      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
-      - "--serversTransport.insecureSkipVerify=true"
+      #- "--entrypoints.web.http.redirections.entryPoint.to=:443"
+      #- "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+      #- "--entrypoints.websecure.forwardedheaders.insecure=true"
+      #- "--serversTransport.insecureSkipVerify=true"
+      - "--entrypoints.web.forwardedheaders.trustedips=10.0.0.0/8"
+      - "--entrypoints.websecure.forwardedheaders.trustedips=10.0.0.0/8"
+      - "--entrypoints.web.forwardedheaders.insecure=true"
+      - "--entrypoints.traefik.http.aliasHeadersStrategy=delete"
+      - "--entrypoints.web.http.aliasHeadersStrategy=delete"
+      - "--entrypoints.websecure.http.aliasHeadersStrategy=delete"
+      - "--entrypoints.metrics.http.aliasHeadersStrategy=delete"
       - "--providers.kubernetesCRD.allowExternalNameServices=true"
+      - "--providers.kubernetesCRD.allowCrossNamespace=true"
       - "--providers.kubernetesIngress.allowExternalNameServices=true"
-    # Enable persistence using Persistent Volume Claims
-    # ref: http://kubernetes.io/docs/user-guide/persistent-volumes/
-    # Used along with --certificatesresolvers.le.acme.storage=/data/acme.json to
-    # persist TLS certificates.
-    #
     #persistence:
     #  enabled: true
     service:
@@ -29,3 +33,14 @@ spec:
         externalTrafficPolicy: Local
     deployment:
       kind: DaemonSet
+    #hostNetwork: true
+    experimental:
+      plugins:
+        bouncer:
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          version: v1.8.4
+    volumes:
+      - name: crowdsec-bouncer-key
+        mountPath: /etc/traefik/crowdsec
+        type: secret
+        secretName: crowdsec-bouncer-key
